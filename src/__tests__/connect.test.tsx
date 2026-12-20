@@ -3,6 +3,7 @@ import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AgentsColumn } from '../components/AgentsColumn';
 import { Cockpit } from '../Cockpit';
+import { normalizeAddress } from '../data/connection';
 import { click, ev, flush, render } from './helpers';
 
 const ADDR = 'http://127.0.0.1:8787';
@@ -54,9 +55,11 @@ function fakeService() {
       return json({
         store: 'st_1',
         seq: 5,
-        turns: [{ id: 'T1', session: 'live-abc', agent: 'claude', folder: '/w', started_seq: 2,
+        turns: [{
+          id: 'T1', session: 'live-abc', agent: 'claude', folder: '/w', started_seq: 2,
           started: events[1].time, ended: events[4].time, state: 'finished', outcome: 'finished', usage: null,
-          cost_usd: 0, cost_complete: false }],
+          cost_usd: 0, cost_complete: false
+        }],
         next_before: null,
       });
     }
@@ -272,7 +275,7 @@ describe('Connect checks that are overtaken', () => {
 describe('AgentsColumn', () => {
   it('shows name and access, no sessions, and no quota text', async () => {
     const agents = [{ id: 'claude', name: 'Claude Code', harness: 'claude', access: 'subscription', model: 'haiku' }];
-    const r = await render(<AgentsColumn agents={agents} selectedAgentId="claude" onSelectAgent={() => {}} />);
+    const r = await render(<AgentsColumn agents={agents} selectedAgentId="claude" onSelectAgent={() => { }} />);
     const row = r.container.querySelector('.agent')!;
     expect(row.textContent).toContain('Claude Code');
     expect(row.textContent).toContain('subscription · haiku');
@@ -342,5 +345,15 @@ describe('The turn queue on the one API', () => {
     expect(svc.calls.filter((c) => c.url.endsWith('/api/v0/turns?limit=1')).length).toBe(1);
     expect(svc.calls.filter((c) => c.url.includes('/api/v0/turns?limit=200')).length).toBe(0);
     r.unmount();
+  });
+});
+
+describe('normalizeAddress', () => {
+  it('prepends http:// when no scheme is given and trims whitespace and trailing slashes', () => {
+    expect(normalizeAddress('localhost:8787')).toBe('http://localhost:8787');
+    expect(normalizeAddress(' 127.0.0.1:8787/ ')).toBe('http://127.0.0.1:8787');
+    expect(normalizeAddress('http://localhost:8787/')).toBe('http://localhost:8787');
+    expect(normalizeAddress('https://bus.example.com/')).toBe('https://bus.example.com');
+    expect(normalizeAddress('   ')).toBe('');
   });
 });

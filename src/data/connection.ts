@@ -74,7 +74,9 @@ export function clearSaved(): void {
 }
 
 export function normalizeAddress(address: string): string {
-  return address.trim().replace(/\/+$/, '');
+  const trimmed = address.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  return /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed) ? trimmed : `http://${trimmed}`;
 }
 
 export const CHECK_TIMEOUT_MS = 10_000;
