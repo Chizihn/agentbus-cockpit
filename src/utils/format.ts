@@ -81,12 +81,9 @@ export function formatCount(val: number): string {
 }
 
 export function formatTime(isoString: string): string {
-  try {
-    const d = new Date(isoString);
-    return d.toTimeString().split(' ')[0];
-  } catch {
-    return isoString;
-  }
+  const d = new Date(isoString);
+  if (isNaN(d.getTime())) return isoString;
+  return d.toTimeString().split(' ')[0];
 }
 
 // When something happened, in the person's local time and words: the time of
